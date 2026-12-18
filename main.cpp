@@ -1,17 +1,33 @@
 #include "raylib.h"
+#include "cstdlib"
 
 int main()
 {
     InitWindow(400, 300, "Mi pomodoro");
     InitAudioDevice();
     SetTargetFPS(60);
-    float tiempoRestante = 5;
+    float tiempoRestante = 90 * 60;
     bool enpausa = false;
     bool endescanso = false;
     Sound alarma = LoadSound("assets/alarma.mp3");
+    bool lofiactiva = false;
 
     while (!WindowShouldClose())
     {
+        if (IsKeyPressed(KEY_M))
+        {
+            lofiactiva = !lofiactiva;
+
+            if (lofiactiva == true)
+            {
+                system("mpv --no-video --really-quiet https://streams.ilovemusic.de/iloveradio17.mp3 &");
+            }
+            else
+            {
+                system("pkill mpv");
+            }
+        }
+
         if (IsKeyPressed(KEY_SPACE))
         {
             enpausa = !enpausa;
@@ -47,6 +63,7 @@ int main()
 
     UnloadSound(alarma);
     CloseAudioDevice();
+    system("pkill mpv");
     CloseWindow();
     return 0;
 }
