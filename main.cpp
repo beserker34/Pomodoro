@@ -3,10 +3,12 @@
 int main()
 {
     InitWindow(400, 300, "Mi pomodoro");
+    InitAudioDevice();
     SetTargetFPS(60);
-    float tiempoRestante = 90 * 60;
+    float tiempoRestante = 5;
     bool enpausa = false;
     bool endescanso = false;
+    Sound alarma = LoadSound("assets/alarma.mp3");
 
     while (!WindowShouldClose())
     {
@@ -21,6 +23,8 @@ int main()
         }
         if (tiempoRestante <= 0)
         {
+            PlaySound(alarma);
+
             endescanso = !endescanso;
 
             if (endescanso)
@@ -41,6 +45,8 @@ int main()
         EndDrawing();
     }
 
+    UnloadSound(alarma);
+    CloseAudioDevice();
     CloseWindow();
     return 0;
 }
