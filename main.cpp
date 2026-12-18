@@ -5,7 +5,8 @@ int main()
     InitWindow(400, 300, "Mi pomodoro");
     SetTargetFPS(60);
     float tiempoRestante = 90 * 60;
-    bool enpausa = true;
+    bool enpausa = false;
+    bool endescanso = false;
 
     while (!WindowShouldClose())
     {
@@ -18,6 +19,20 @@ int main()
         {
             tiempoRestante -= GetFrameTime();
         }
+        if (tiempoRestante <= 0)
+        {
+            endescanso = !endescanso;
+
+            if (endescanso)
+            {
+                tiempoRestante = 20 * 60;
+            }
+            else
+            {
+                tiempoRestante = 90 * 60;
+            }
+        }
+
         int minutos = (int)tiempoRestante / 60;
         int segundos = (int)tiempoRestante % 60;
         BeginDrawing();
