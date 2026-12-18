@@ -9,7 +9,7 @@ int main()
 
     while (!WindowShouldClose())
     {
-        IsKeyPressed(KEY_SPACE);
+        if (IsKeyPressed(KEY_SPACE))
         {
             enpausa = !enpausa;
         }
@@ -22,7 +22,7 @@ int main()
         int segundos = (int)tiempoRestante % 60;
         BeginDrawing();
         ClearBackground(RAYWHITE);
-        DrawText(TextFormat("%2d:%2d", minutos, segundos), 120, 120, 60, DARKGRAY);
+        DrawText(TextFormat("%02d:%02d", minutos, segundos), 120, 120, 60, DARKGRAY);
         EndDrawing();
     }
 
