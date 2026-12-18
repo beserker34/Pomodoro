@@ -7,6 +7,7 @@ int main()
     InitWindow(400, 300, "Mi pomodoro");
     InitAudioDevice();
     SetTargetFPS(60);
+
     float tiempoRestante = 90 * 60;
     bool enpausa = false;
     bool endescanso = false;
@@ -27,11 +28,17 @@ int main()
 
             if (lofiactiva)
             {
-                system("mpv --ao=pulse --no-video --really-quiet --cache=no https://streams.ilovemusic.de/iloveradio17.mp3 >/dev/null 2>&1 &");
+                #ifdef _WIN32
+                    OpenURL("https://streams.ilovemusic.de/iloveradio17.mp3");
+                #else
+                    system("mpv --ao=pulse --no-video --really-quiet --cache=no https://streams.ilovemusic.de/iloveradio17.mp3 >/dev/null 2>&1 &");
+                #endif
             }
             else
             {
-                system("pkill mpv");
+                #ifndef _WIN32
+                    system("pkill mpv");
+                #endif
             }
         }
 
@@ -110,7 +117,9 @@ int main()
 
     UnloadSound(alarma);
     CloseAudioDevice();
-    system("pkill mpv");
+    #ifndef _WIN32
+        system("pkill mpv");
+    #endif
     CloseWindow();
     return 0;
 }
