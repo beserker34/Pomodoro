@@ -68,13 +68,17 @@ $(RAYLIB_WIN_LIB):
 	fi
 	@echo "Compilando Raylib para Windows (MinGW)..."
 	@mkdir -p $(RAYLIB_WIN_DIR)/obj $(RAYLIB_WIN_DIR)/lib $(RAYLIB_WIN_DIR)/include
-	@for mod in $(RAYLIB_WIN_C); do \
+	@mods="$(RAYLIB_WIN_C)"; \
+	if [ -f "$(RAYLIB_SRC)/utils.c" ]; then mods="$$mods utils"; fi; \
+	objs=""; \
+	for mod in $$mods; do \
 		echo "  CC  $$mod.c"; \
 		$(WIN_CC) -O2 -DPLATFORM_DESKTOP -DGRAPHICS_API_OPENGL_33 \
 			-I$(RAYLIB_SRC) -I$(RAYLIB_SRC)/external/glfw/include \
 			-c $(RAYLIB_SRC)/$$mod.c -o $(RAYLIB_WIN_DIR)/obj/$$mod.o || exit 1; \
-	done
-	$(WIN_AR) rcs $@ $(addprefix $(RAYLIB_WIN_DIR)/obj/,$(addsuffix .o,$(RAYLIB_WIN_C)))
+		objs="$$objs $(RAYLIB_WIN_DIR)/obj/$$mod.o"; \
+	done; \
+	$(WIN_AR) rcs $@ $$objs
 	cp $(RAYLIB_SRC)/raylib.h $(RAYLIB_SRC)/raymath.h $(RAYLIB_SRC)/rlgl.h $(RAYLIB_WIN_DIR)/include/
 	@echo "✓ Raylib Windows listo en $(RAYLIB_WIN_DIR)"
 
