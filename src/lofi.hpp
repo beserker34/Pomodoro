@@ -21,6 +21,7 @@ public:
 private:
 #ifdef _WIN32
     void* processHandle_ = nullptr;
+    void* jobHandle_ = nullptr;
 #else
     int pid_ = -1;
 #endif

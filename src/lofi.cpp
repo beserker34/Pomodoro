@@ -31,12 +31,12 @@ bool LofiPlayer::start() {
 #ifdef _WIN32
     std::string cmd =
         "powershell.exe -NoProfile -NonInteractive -WindowStyle Hidden -STA -Command \""
-        "Add-Type -AssemblyName PresentationCore; "
-        "$p = New-Object System.Windows.Media.MediaPlayer; "
-        "$p.Open([Uri]'" + std::string(kLofiStreamUrl) + "'); "
-        "$p.Volume = 0.7; "
-        "$p.Play(); "
-        "while ($true) { Start-Sleep -Seconds 1 }\"";
+        "Add-Type -AssemblyName System.Windows.Forms; "
+        "$w = New-Object -ComObject WMPlayer.OCX; "
+        "$w.settings.volume = 70; "
+        "$w.URL = '" + std::string(kLofiStreamUrl) + "'; "
+        "$w.controls.play(); "
+        "while ($true) { [System.Windows.Forms.Application]::DoEvents(); Start-Sleep -Milliseconds 100 }\"";
 
     STARTUPINFOA si{};
     si.cb = sizeof(si);
@@ -58,6 +58,19 @@ bool LofiPlayer::start() {
         lastStatus_ = "No se pudo iniciar la radio Lofi";
         active_ = false;
         return false;
+    }
+
+    // Job Object garantiza que el audio se detenga incluso si la app se cierra bruscamente.
+    HANDLE job = CreateJobObjectA(nullptr, nullptr);
+    if (job != nullptr) {
+        JOBOBJECT_EXTENDED_LIMIT_INFORMATION jeli{};
+        jeli.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
+        if (SetInformationJobObject(job, JobObjectExtendedLimitInformation, &jeli, sizeof(jeli)) &&
+            AssignProcessToJobObject(job, pi.hProcess)) {
+            jobHandle_ = job;
+        } else {
+            CloseHandle(job);
+        }
     }
 
     CloseHandle(pi.hThread);
@@ -122,6 +135,10 @@ void LofiPlayer::stop() {
         CloseHandle(h);
         processHandle_ = nullptr;
     }
+    if (jobHandle_ != nullptr) {
+        CloseHandle(static_cast<HANDLE>(jobHandle_));
+        jobHandle_ = nullptr;
+    }
 #else
     if (pid_ > 0) {
         const pid_t target = static_cast<pid_t>(pid_);
@@ -173,6 +190,10 @@ bool LofiPlayer::isActive() {
     if (waitResult != WAIT_TIMEOUT) {
         CloseHandle(h);
         processHandle_ = nullptr;
+        if (jobHandle_ != nullptr) {
+            CloseHandle(static_cast<HANDLE>(jobHandle_));
+            jobHandle_ = nullptr;
+        }
         active_ = false;
         lastStatus_ = "La radio Lofi se detuvo";
     }
