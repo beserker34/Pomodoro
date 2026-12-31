@@ -5,10 +5,10 @@ Temporizador Pomodoro minimalista y multiplataforma (Linux y Windows) escrito en
 ## Descarga rápida (1 clic)
 
 - **Windows (ejecutable portable, 1 solo archivo):**  
-  [Descargar `pomodoro.exe`](https://github.com/beserker34/pomodoro/releases/latest/download/pomodoro.exe)  
+  [Descargar `pomodoro.exe`](https://github.com/beserker34/Pomodoro/releases/latest/download/pomodoro.exe)  
   *No requiere instalación, DLLs ni descomprimir carpetas: descarga y haz doble clic.*
 - **Linux (binario portable):**  
-  [Descargar `pomodoro-linux`](https://github.com/beserker34/pomodoro/releases/latest/download/pomodoro-linux)
+  [Descargar `pomodoro-linux`](https://github.com/beserker34/Pomodoro/releases/latest/download/pomodoro-linux)
 
 ## Características
 
