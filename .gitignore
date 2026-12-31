@@ -1,0 +1,15 @@
+# Binarios y compilación
+build/
+dist/
+third_party/
+*.o
+*.exe
+pomodoro
+*.tar.gz
+*.zip
+
+# Archivos temporales del editor / SO
+.DS_Store
+Thumbs.db
+*~
+*.swp

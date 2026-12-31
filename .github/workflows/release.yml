@@ -1,0 +1,49 @@
+name: Build & Publish Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Versión del release (ej. v2.0.0)"
+        required: true
+        default: "v2.0.0"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential mingw-w64 python3 \
+            libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev \
+            libgl1-mesa-dev libasound2-dev
+
+      - name: Build Raylib 5.5 (Linux)
+        run: |
+          git clone --branch 5.5 --depth 1 https://github.com/raysan5/raylib.git /tmp/raylib
+          make -C /tmp/raylib/src PLATFORM=PLATFORM_DESKTOP -j$(nproc)
+          sudo make -C /tmp/raylib/src install
+
+      - name: Build standalone Linux & Windows binaries
+        run: |
+          make dist RAYLIB_SRC=/tmp/raylib/src
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.tag || github.ref_name }}
+          name: "Mi Pomodoro ${{ inputs.tag || github.ref_name }}"
+          generate_release_notes: true
+          files: |
+            dist/pomodoro.exe
+            dist/pomodoro-linux
